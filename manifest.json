@@ -1,0 +1,9 @@
+{
+  "name": "InFlow CCM — Portfolio",
+  "short_name": "InFlow CCM",
+  "description": "Frontpage Marketer & Content Creator Manager for Roblox games.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#09060C",
+  "theme_color": "#B550EC"
+}
