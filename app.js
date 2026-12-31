@@ -9,9 +9,9 @@ const PORTFOLIO_CONFIG = {
   handle: "inflowccm",
   discordId: "1259525314015662080",
   discordUrl: "https://discord.com/users/1259525314015662080",
-  bio: "I'm InFlow — a Frontpage Marketer & Content Creator Manager with experience across 26 Roblox titles. Passionate about building powerful creator partnerships, developing impactful marketing strategies, and turning creative visions into campaigns players never forget.",
+  bio: "I'm InFlow — a Frontpage Marketer & Content Creator Manager with experience across 27 Roblox titles. Passionate about building powerful creator partnerships, developing impactful marketing strategies, and turning creative visions into campaigns players never forget.",
   stats: [
-    { value: "26", label: "Games in Portfolio", highlight: false },
+    { value: "27", label: "Games in Portfolio", highlight: false },
     { value: "257,415", label: "Combined Members", highlight: true },
     { value: "27,030,722", label: "Combined Visits", highlight: false },
     { value: "30K", label: "Peak CCU Reached", highlight: false },
@@ -19,11 +19,11 @@ const PORTFOLIO_CONFIG = {
   marquee: [
     "Frontpage Marketer",
     "CCM / CCC For Hire",
-    "26 Roblox Titles",
+    "27 Roblox Titles",
     "257,415 Combined Members",
     "27,030,722 Combined Visits",
     "30K Peak CCU",
-    "1,811+ Creators Managed",
+    "1,881+ Creators Managed",
     "Flowstate Marketing",
     "Escadia Marketing",
     "Discord: inflowccm",
@@ -162,6 +162,19 @@ const PORTFOLIO_CONFIG = {
       image: "assets/games/dodge.jpg",
       badgeStyle: "active",
       note: "Serving as Marketer managing 103 content creators, campaign pacing, and promotional rollout."
+    },
+    {
+      title: "Curseborn",
+      role: "Marketing Director",
+      status: "Active",
+      statusLabel: "Week 1",
+      metricLabel: "First Week",
+      metricValue: "70 CCs",
+      ccCount: 70,
+      sortWeight: 85,
+      image: "assets/games/curseborn.webp",
+      badgeStyle: "active",
+      note: "Serving as Marketing Director — recruited and onboarded 70 content creators within the very first week."
     },
     {
       title: "Anime Conquest",
@@ -844,7 +857,7 @@ function fallbackCopy(text) {
   const filterDefs = [
     { key: "All", label: "All" },
     { key: "CCM", label: "CCM Active" },
-    { key: "Marketer", label: "Marketer" },
+    { key: "Marketer", label: "Marketing" },
     { key: "CCC", label: "CCC" },
     { key: "Retired", label: "Retired / Past" },
   ];
@@ -856,7 +869,7 @@ function fallbackCopy(text) {
   function filterMatch(game, key) {
     if (key === "All") return true;
     if (key === "CCM") return game.role === "CCM" && game.status === "Active";
-    if (key === "Marketer") return game.role === "Marketer";
+    if (key === "Marketer") return game.role === "Marketer" || game.role === "Marketing Director";
     if (key === "CCC") return game.role === "CCC";
     if (key === "Retired") return game.status === "Retired";
     return true;
