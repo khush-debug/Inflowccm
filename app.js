@@ -847,24 +847,26 @@ function fallbackCopy(text) {
     .join("");
   document.getElementById("marquee-track").innerHTML = tickerHtml.repeat(4);
 
-  // Stats grid
-  document.getElementById("stats-grid").innerHTML = d.stats.map(s => `
-    <div class="b-box stat-card ${s.highlight ? "highlight" : ""}">
-      <div class="stat-val">${s.value}</div>
-      <div class="stat-lbl mono">${s.label}</div>
-    </div>
-  `).join("");
+  const renderStatsAndLedger = () => {
+    document.getElementById("stats-grid").innerHTML = d.stats.map(s => `
+      <div class="b-box stat-card ${s.highlight ? "highlight" : ""}">
+        <div class="stat-val">${s.value}</div>
+        <div class="stat-lbl mono">${s.label}</div>
+      </div>
+    `).join("");
 
-  // Dynamic creator totals
-  const activeCCs = d.games
-    .filter(g => g.status === "Active")
-    .reduce((sum, g) => sum + (g.ccCount || 0), 0);
-  const pastCCs = d.games
-    .filter(g => g.status === "Retired")
-    .reduce((sum, g) => sum + (g.ccCount || 0), 0);
-  document.getElementById("ledger-total").textContent = (activeCCs + pastCCs).toLocaleString() + "+";
-  document.getElementById("ledger-active").textContent = activeCCs.toLocaleString();
-  document.getElementById("ledger-past").textContent = pastCCs.toLocaleString();
+    const activeCCs = d.games
+      .filter(g => g.status === "Active")
+      .reduce((sum, g) => sum + (Number(g.ccCount) || 0), 0);
+    const pastCCs = d.games
+      .filter(g => g.status === "Retired")
+      .reduce((sum, g) => sum + (Number(g.ccCount) || 0), 0);
+    document.getElementById("ledger-total").textContent = (activeCCs + pastCCs).toLocaleString() + "+";
+    document.getElementById("ledger-active").textContent = activeCCs.toLocaleString();
+    document.getElementById("ledger-past").textContent = pastCCs.toLocaleString();
+  };
+
+  renderStatsAndLedger();
 
   // Filters & Games
   const filterDefs = [
@@ -991,6 +993,53 @@ function fallbackCopy(text) {
 
   renderFilters();
   renderGames();
+
+  // Expose live state updater so the secret admin dashboard refreshes the public page instantly
+  const DEFAULT_GAMES = JSON.parse(JSON.stringify(d.games));
+  const DEFAULT_STATS = JSON.parse(JSON.stringify(d.stats));
+
+  function applyLivePortfolio(data) {
+    if (Array.isArray(data?.games) && data.games.length > 0) {
+      d.games = data.games;
+    }
+    if (Array.isArray(data?.stats) && data.stats.length === 4) {
+      d.stats = data.stats;
+    }
+    renderStatsAndLedger();
+    renderFilters();
+    renderGames();
+    // Sync marquee & roster header count dynamically when stats change
+    const gamesStat = d.stats[0]?.value;
+    const kicker = document.querySelector(".work-fullscreen .sec-kicker");
+    if (kicker && gamesStat) {
+      kicker.textContent = `SELECTED ROSTER // ${gamesStat} TITLES`;
+    }
+  }
+
+  window.INFLOW_PORTFOLIO = {
+    getData: () => ({
+      games: JSON.parse(JSON.stringify(d.games)),
+      stats: JSON.parse(JSON.stringify(d.stats)),
+    }),
+    getDefaults: () => ({
+      games: JSON.parse(JSON.stringify(DEFAULT_GAMES)),
+      stats: JSON.parse(JSON.stringify(DEFAULT_STATS)),
+    }),
+    applyLive: applyLivePortfolio,
+    showToast,
+  };
+
+  // Silently hydrate latest published games/stats from Vercel Blob (falls back to bundled defaults)
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    fetch("/api/portfolio", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.custom) {
+          applyLivePortfolio(data);
+        }
+      })
+      .catch(() => {});
+  }
 
   // OWNED AGENCIES (Flowstate Marketing + Escadia Marketing)
   document.getElementById("owned-agency-grid").innerHTML = d.ownedAgencies.map(a => `
