@@ -12,7 +12,7 @@ const PORTFOLIO_CONFIG = {
   bio: "I'm InFlow — a Frontpage Marketer & Content Creator Manager with experience across 29 Roblox titles. Passionate about building powerful creator partnerships, developing impactful marketing strategies, and turning creative visions into campaigns players never forget.",
   stats: [
     { value: "29", label: "Games in Portfolio", highlight: false },
-    { value: "243,444", label: "Discord Members", highlight: true },
+    { value: "243.444", label: "Discord Members", highlight: true },
     { value: "77,792,000", label: "Combined Visits", highlight: false },
     { value: "30K", label: "Peak CCU Reached", highlight: false },
   ],
@@ -20,7 +20,7 @@ const PORTFOLIO_CONFIG = {
     "Frontpage Marketer",
     "CCM / CCC For Hire",
     "29 Roblox Titles",
-    "243,444 Discord Members",
+    "243.444 Discord Members",
     "77,792,000 Combined Visits",
     "30K Peak CCU",
     "1,881+ Creators Managed",
