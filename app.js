@@ -13,7 +13,7 @@ const PORTFOLIO_CONFIG = {
   stats: [
     { value: "27", label: "Games in Portfolio", highlight: false },
     { value: "257,415", label: "Combined Members", highlight: true },
-    { value: "27,030,722", label: "Combined Visits", highlight: false },
+    { value: "77,792,000", label: "Combined Visits", highlight: false },
     { value: "30K", label: "Peak CCU Reached", highlight: false },
   ],
   marquee: [
@@ -21,7 +21,7 @@ const PORTFOLIO_CONFIG = {
     "CCM / CCC For Hire",
     "27 Roblox Titles",
     "257,415 Combined Members",
-    "27,030,722 Combined Visits",
+    "77,792,000 Combined Visits",
     "30K Peak CCU",
     "1,881+ Creators Managed",
     "Flowstate Marketing",
