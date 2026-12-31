@@ -336,7 +336,20 @@ const PORTFOLIO_CONFIG = {
       note: "Managed 76 content creators focused on early growth and creature-collector video series."
     },
 
-    // --- CONTENT CREATOR COORDINATOR / CCC (8) ---
+    // --- CONTENT CREATOR COORDINATOR / CCC (9) ---
+    {
+      title: "Anime Requiem",
+      role: "CCC",
+      status: "Active",
+      statusLabel: "CCC",
+      metricLabel: "Position",
+      metricValue: "Coordinator",
+      ccCount: 0,
+      sortWeight: 49,
+      image: "assets/games/anime-requiem.jpg",
+      badgeStyle: "active",
+      note: "Content Creator Coordinator supporting creator recruitment, briefs, and update coverage for Anime Requiem."
+    },
     {
       title: "Meme Rush",
       role: "CCC",
