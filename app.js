@@ -17,10 +17,10 @@ const PORTFOLIO_CONFIG = {
     { value: "30K", label: "Peak CCU Reached", highlight: false },
   ],
   ledger: [
-    { key: "total", label: "Total Creators Managed", value: "" },
-    { key: "active", label: "Current Active Rosters", value: "" },
+    { key: "total", label: "Total Creators Managed", value: "2182" },
+    { key: "active", label: "Current Active Rosters", value: "1455" },
     { key: "past", label: "Past / Retired Titles", value: "" },
-    { key: "biggest", label: "Biggest Single Roster", value: "" },
+    { key: "biggest", label: "Biggest Single Roster", value: "300+" },
   ],
   marquee: [
     "Frontpage Marketer",
@@ -93,13 +93,13 @@ const PORTFOLIO_CONFIG = {
     // --- ACTIVE CCM / MARKETER / EVENTS (16) ---
     {
       title: "Anime Pixel Strike",
-      role: "Invite Event",
+      role: "CCC",
       status: "Active",
       statusLabel: "Active",
       metricLabel: "Managing",
       metricValue: "2nd place",
       ccCount: 0,
-      sortWeight: 103,
+      sortWeight: 50,
       image: "assets/games/anime-pixel-strike.jpg",
       imageFit: "contain",
       badgeStyle: "active",
@@ -113,7 +113,7 @@ const PORTFOLIO_CONFIG = {
       metricLabel: "First Week",
       metricValue: "50 CCs",
       ccCount: 0,
-      sortWeight: 102,
+      sortWeight: 87,
       image: "assets/games/limitless-area.jpg",
       badgeStyle: "active",
       note: ""
@@ -126,7 +126,7 @@ const PORTFOLIO_CONFIG = {
       metricLabel: "Managing",
       metricValue: "220 CCs",
       ccCount: 0,
-      sortWeight: 101,
+      sortWeight: 86,
       image: "assets/games/tokyo-high.jpg",
       badgeStyle: "active",
       note: "Tokyo High is a high school infested with ghouls, CCG investigators, and ordinary students caught in the middle.\nWield powerful Kagunes or Quinques and hide your identity as a ghoul from the world.\n\nUnder the school lies an illegal underground arena run by ghouls, where bloodshed is just another form of entertainment.\nIn Tokyo High, You are either the hunter or the Hunted."
@@ -139,7 +139,7 @@ const PORTFOLIO_CONFIG = {
       metricLabel: "Peak CCU",
       metricValue: "30K CCU",
       ccCount: 0,
-      sortWeight: 100,
+      sortWeight: 103,
       image: "assets/games/anime-pixel-defense-v2.jpg",
       badgeStyle: "peak",
       note: "High-velocity launch and update cycle hitting 30K peak concurrent players as Content Creator Manager."
@@ -165,7 +165,7 @@ const PORTFOLIO_CONFIG = {
       metricLabel: "Managing",
       metricValue: "194 CCs",
       ccCount: 194,
-      sortWeight: 95,
+      sortWeight: 84,
       image: "assets/games/clover-legends.jpg",
       badgeStyle: "active",
       note: "Scaling and managing 194 active Roblox creators across trailers, sneaks, and release waves."
@@ -178,7 +178,7 @@ const PORTFOLIO_CONFIG = {
       metricLabel: "Managing",
       metricValue: "120 CCs",
       ccCount: 120,
-      sortWeight: 90,
+      sortWeight: 83,
       image: "assets/games/spiritverse.jpg",
       badgeStyle: "active",
       note: "Managing a 120-creator roster focused on consistent video momentum and update visibility."
@@ -204,7 +204,7 @@ const PORTFOLIO_CONFIG = {
       metricLabel: "Managing",
       metricValue: "103 CCs",
       ccCount: 103,
-      sortWeight: 86,
+      sortWeight: 83,
       image: "assets/games/dodge.jpg",
       badgeStyle: "active",
       note: "Serving as Marketer managing 103 content creators, campaign pacing, and promotional rollout."
@@ -217,7 +217,7 @@ const PORTFOLIO_CONFIG = {
       metricLabel: "First Week",
       metricValue: "70 CCs",
       ccCount: 70,
-      sortWeight: 85,
+      sortWeight: 86,
       image: "assets/games/curseborn-v2.jpg",
       badgeStyle: "active",
       note: "Serving as Marketing Director — recruited and onboarded 70 content creators within the very first week."
@@ -923,6 +923,31 @@ function fallbackCopy(text) {
     };
   }
 
+  function getRoleRank(role) {
+    const key = String(role || "").trim().toLowerCase();
+    if (key === "ccc") return 0;
+    if (key === "ccm") return 1;
+    if (key === "marketer") return 2;
+    if (key === "marketing director") return 3;
+    return 4;
+  }
+
+  function sortGamesByRole(games) {
+    return [...(Array.isArray(games) ? games : [])].sort((a, b) => {
+      const rDiff = getRoleRank(a?.role) - getRoleRank(b?.role);
+      if (rDiff !== 0) return rDiff;
+      const sA = a?.status === "Retired" ? 1 : 0;
+      const sB = b?.status === "Retired" ? 1 : 0;
+      if (sA !== sB) return sA - sB;
+      const wDiff = (Number(b?.sortWeight) || 0) - (Number(a?.sortWeight) || 0);
+      if (wDiff !== 0) return wDiff;
+      const cDiff = (Number(b?.ccCount) || 0) - (Number(a?.ccCount) || 0);
+      if (cDiff !== 0) return cDiff;
+      return String(a?.title || "").localeCompare(String(b?.title || ""));
+    });
+  }
+
+  d.games = sortGamesByRole(d.games);
   d.ledger = normalizeLedger(d.ledger);
 
   const renderMarquee = (totalCreatorsDisplay) => {
@@ -959,7 +984,32 @@ function fallbackCopy(text) {
     `).join("");
 
     const autoVals = computeLedgerAuto(d.games);
-    d.ledger = normalizeLedger(d.ledger);
+    function getRoleRank(role) {
+    const key = String(role || "").trim().toLowerCase();
+    if (key === "ccc") return 0;
+    if (key === "ccm") return 1;
+    if (key === "marketer") return 2;
+    if (key === "marketing director") return 3;
+    return 4;
+  }
+
+  function sortGamesByRole(games) {
+    return [...(Array.isArray(games) ? games : [])].sort((a, b) => {
+      const rDiff = getRoleRank(a?.role) - getRoleRank(b?.role);
+      if (rDiff !== 0) return rDiff;
+      const sA = a?.status === "Retired" ? 1 : 0;
+      const sB = b?.status === "Retired" ? 1 : 0;
+      if (sA !== sB) return sA - sB;
+      const wDiff = (Number(b?.sortWeight) || 0) - (Number(a?.sortWeight) || 0);
+      if (wDiff !== 0) return wDiff;
+      const cDiff = (Number(b?.ccCount) || 0) - (Number(a?.ccCount) || 0);
+      if (cDiff !== 0) return cDiff;
+      return String(a?.title || "").localeCompare(String(b?.title || ""));
+    });
+  }
+
+  d.games = sortGamesByRole(d.games);
+  d.ledger = normalizeLedger(d.ledger);
     const ledgerByKey = Object.fromEntries(d.ledger.map((item) => [item.key, item]));
     const resolved = {
       total: ledgerByKey.total.value || autoVals.total,
@@ -1048,7 +1098,7 @@ function fallbackCopy(text) {
     if (sortMode === "az") {
       return [...list].sort((a, b) => a.title.localeCompare(b.title));
     }
-    return [...list].sort((a, b) => b.sortWeight - a.sortWeight);
+    return sortGamesByRole(list);
   }
 
   function renderGames() {
@@ -1127,7 +1177,7 @@ function fallbackCopy(text) {
 
   function applyLivePortfolio(data) {
     if (Array.isArray(data?.games) && data.games.length > 0) {
-      d.games = data.games;
+      d.games = sortGamesByRole(data.games);
     }
     if (Array.isArray(data?.stats) && data.stats.length === 4) {
       d.stats = data.stats;
@@ -1142,16 +1192,17 @@ function fallbackCopy(text) {
 
   window.INFLOW_PORTFOLIO = {
     getData: () => ({
-      games: JSON.parse(JSON.stringify(d.games)),
+      games: sortGamesByRole(JSON.parse(JSON.stringify(d.games))),
       stats: JSON.parse(JSON.stringify(d.stats)),
       ledger: JSON.parse(JSON.stringify(d.ledger)),
     }),
     getDefaults: () => ({
-      games: JSON.parse(JSON.stringify(DEFAULT_GAMES)),
+      games: sortGamesByRole(JSON.parse(JSON.stringify(DEFAULT_GAMES))),
       stats: JSON.parse(JSON.stringify(DEFAULT_STATS)),
       ledger: JSON.parse(JSON.stringify(DEFAULT_LEDGER)),
     }),
     computeLedgerAuto,
+    sortGamesByRole,
     applyLive: applyLivePortfolio,
     showToast,
   };

@@ -195,9 +195,47 @@
     });
   }
 
+  function getRoleRank(role) {
+    const key = String(role || "").trim().toLowerCase();
+    if (key === "ccc") return 0;
+    if (key === "ccm") return 1;
+    if (key === "marketer") return 2;
+    if (key === "marketing director") return 3;
+    return 4;
+  }
+
+  function sortGames(list) {
+    if (window.INFLOW_PORTFOLIO?.sortGamesByRole) {
+      return window.INFLOW_PORTFOLIO.sortGamesByRole(list);
+    }
+    return [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+      const rDiff = getRoleRank(a?.role) - getRoleRank(b?.role);
+      if (rDiff !== 0) return rDiff;
+      const sA = a?.status === "Retired" ? 1 : 0;
+      const sB = b?.status === "Retired" ? 1 : 0;
+      if (sA !== sB) return sA - sB;
+      const wDiff = (Number(b?.sortWeight) || 0) - (Number(a?.sortWeight) || 0);
+      if (wDiff !== 0) return wDiff;
+      const cDiff = (Number(b?.ccCount) || 0) - (Number(a?.ccCount) || 0);
+      if (cDiff !== 0) return cDiff;
+      return String(a?.title || "").localeCompare(String(b?.title || ""));
+    });
+  }
+
+  function resortWorkingGames() {
+    const activeRef = workingGames[selectedIdx] || null;
+    workingGames = sortGames(workingGames);
+    selectedIdx = activeRef ? Math.max(0, workingGames.indexOf(activeRef)) : 0;
+  }
+
+  function isSameSortGroup(a, b) {
+    if (!a || !b) return false;
+    return getRoleRank(a.role) === getRoleRank(b.role) && (a.status === "Retired") === (b.status === "Retired");
+  }
+
   function initWorkspaceFromLive() {
     const live = window.INFLOW_PORTFOLIO?.getData?.() || { games: [], stats: [], ledger: [] };
-    workingGames = live.games || [];
+    workingGames = sortGames(live.games || []);
     workingStats = live.stats || [];
     workingLedger = Array.isArray(live.ledger) && live.ledger.length === 4
       ? live.ledger
@@ -361,8 +399,8 @@
               <div class="adm-editor-top">
                 <h3 class="syne adm-editor-heading">${escapeAttr(active.title || "New Game")}</h3>
                 <div class="adm-order-actions">
-                  <button type="button" class="adm-btn adm-btn-sm" id="adm-move-up" ${selectedIdx === 0 ? "disabled" : ""} title="Move up">↑</button>
-                  <button type="button" class="adm-btn adm-btn-sm" id="adm-move-down" ${selectedIdx === workingGames.length - 1 ? "disabled" : ""} title="Move down">↓</button>
+                  <button type="button" class="adm-btn adm-btn-sm" id="adm-move-up" ${selectedIdx === 0 || !isSameSortGroup(active, workingGames[selectedIdx - 1]) ? "disabled" : ""} title="Move up within role group">↑</button>
+                  <button type="button" class="adm-btn adm-btn-sm" id="adm-move-down" ${selectedIdx === workingGames.length - 1 || !isSameSortGroup(active, workingGames[selectedIdx + 1]) ? "disabled" : ""} title="Move down within role group">↓</button>
                   <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" id="adm-delete-btn">Delete</button>
                 </div>
               </div>
@@ -521,7 +559,7 @@
 
     overlay.querySelector("#adm-add-btn").addEventListener("click", () => {
       const topWeight = workingGames.reduce((m, g) => Math.max(m, Number(g.sortWeight) || 0), 50);
-      workingGames.unshift({
+      workingGames.push({
         title: "New Game",
         role: "CCM",
         status: "Active",
@@ -535,7 +573,9 @@
         badgeStyle: "active",
         note: "",
       });
-      selectedIdx = 0;
+      const added = workingGames[workingGames.length - 1];
+      workingGames = sortGames(workingGames);
+      selectedIdx = Math.max(0, workingGames.indexOf(added));
       pendingFile = null;
       searchFilter = "";
       renderDashboard("New game added — upload a photo, fill details, and click Publish Live.");
@@ -568,7 +608,7 @@
         }
         if (!res.ok) throw new Error(data.error || "Reset failed");
         const defaults = window.INFLOW_PORTFOLIO.getDefaults();
-        workingGames = defaults.games;
+        workingGames = sortGames(defaults.games);
         workingStats = defaults.stats;
         workingLedger = defaults.ledger || [];
         selectedIdx = 0;
@@ -627,16 +667,29 @@
     bindInput("#adm-f-fit", "imageFit");
     bindInput("#adm-f-badgeStyle", "badgeStyle");
 
-    // Reorder / Delete
+    // Re-sort sidebar in canonical CCC -> CCM -> Marketer -> Marketing Director order on commit
+    ["#adm-f-role", "#adm-f-status", "#adm-f-sortWeight"].forEach((sel) => {
+      overlay.querySelector(sel)?.addEventListener("change", () => {
+        resortWorkingGames();
+        renderDashboard();
+      });
+    });
+
+    // Reorder (within same role/status group) / Delete
     overlay.querySelector("#adm-move-up")?.addEventListener("click", () => {
       if (selectedIdx <= 0) return;
       const cur = workingGames[selectedIdx];
       const prev = workingGames[selectedIdx - 1];
-      const tmpW = cur.sortWeight;
-      cur.sortWeight = prev.sortWeight;
-      prev.sortWeight = tmpW;
-      [workingGames[selectedIdx - 1], workingGames[selectedIdx]] = [cur, prev];
-      selectedIdx--;
+      if (!isSameSortGroup(cur, prev)) return;
+      const curW = Number(cur.sortWeight) || 0;
+      const prevW = Number(prev.sortWeight) || 0;
+      if (curW === prevW) {
+        cur.sortWeight = prevW + 1;
+      } else {
+        cur.sortWeight = prevW;
+        prev.sortWeight = curW;
+      }
+      resortWorkingGames();
       renderDashboard();
     });
 
@@ -644,11 +697,16 @@
       if (selectedIdx >= workingGames.length - 1) return;
       const cur = workingGames[selectedIdx];
       const next = workingGames[selectedIdx + 1];
-      const tmpW = cur.sortWeight;
-      cur.sortWeight = next.sortWeight;
-      next.sortWeight = tmpW;
-      [workingGames[selectedIdx + 1], workingGames[selectedIdx]] = [cur, next];
-      selectedIdx++;
+      if (!isSameSortGroup(cur, next)) return;
+      const curW = Number(cur.sortWeight) || 0;
+      const nextW = Number(next.sortWeight) || 0;
+      if (curW === nextW) {
+        next.sortWeight = curW + 1;
+      } else {
+        cur.sortWeight = nextW;
+        next.sortWeight = curW;
+      }
+      resortWorkingGames();
       renderDashboard();
     });
 
@@ -720,7 +778,10 @@
         pendingFile = null;
       }
 
-      // 2. Save entire games, stats & ledger state to Vercel Blob
+      // 2. Always sort games canonically (CCC -> CCM -> Marketer -> Marketing Director) before saving
+      resortWorkingGames();
+
+      // 3. Save entire games, stats & ledger state to Vercel Blob
       const saveRes = await fetch("/api/save", {
         method: "POST",
         headers: {
@@ -743,9 +804,9 @@
         throw new Error(saveData.error || "Save failed");
       }
 
-      // 3. Apply immediately to the live DOM so changes appear instantly!
+      // 4. Apply immediately to the live DOM so changes appear instantly in sorted order!
       window.INFLOW_PORTFOLIO.applyLive({
-        games: JSON.parse(JSON.stringify(workingGames)),
+        games: sortGames(JSON.parse(JSON.stringify(workingGames))),
         stats: JSON.parse(JSON.stringify(workingStats)),
         ledger: JSON.parse(JSON.stringify(workingLedger)),
       });

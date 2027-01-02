@@ -3,6 +3,30 @@ import { verifyRequestAuth, readJsonBody, isSafeImageUrl } from './_auth.js';
 
 const STATE_KEY = 'portfolio/state.json';
 
+function getRoleRank(role) {
+  const key = String(role || '').trim().toLowerCase();
+  if (key === 'ccc') return 0;
+  if (key === 'ccm') return 1;
+  if (key === 'marketer') return 2;
+  if (key === 'marketing director') return 3;
+  return 4;
+}
+
+function sortGamesByRole(games) {
+  return [...games].sort((a, b) => {
+    const rDiff = getRoleRank(a?.role) - getRoleRank(b?.role);
+    if (rDiff !== 0) return rDiff;
+    const sA = a?.status === 'Retired' ? 1 : 0;
+    const sB = b?.status === 'Retired' ? 1 : 0;
+    if (sA !== sB) return sA - sB;
+    const wDiff = (Number(b?.sortWeight) || 0) - (Number(a?.sortWeight) || 0);
+    if (wDiff !== 0) return wDiff;
+    const cDiff = (Number(b?.ccCount) || 0) - (Number(a?.ccCount) || 0);
+    if (cDiff !== 0) return cDiff;
+    return String(a?.title || '').localeCompare(String(b?.title || ''));
+  });
+}
+
 function sanitizeGame(g, index) {
   const title = String(g?.title || '').trim().slice(0, 80);
   if (!title) return null;
@@ -90,7 +114,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Maximum 200 games allowed.' });
     }
 
-    const games = body.games.map((g, i) => sanitizeGame(g, i)).filter(Boolean);
+    const games = sortGamesByRole(body.games.map((g, i) => sanitizeGame(g, i)).filter(Boolean));
     if (games.length === 0) {
       return res.status(400).json({ error: 'At least one valid game with a title is required.' });
     }
