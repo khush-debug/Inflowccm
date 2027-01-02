@@ -9,19 +9,25 @@ const PORTFOLIO_CONFIG = {
   handle: "inflowccm",
   discordId: "1259525314015662080",
   discordUrl: "https://discord.com/users/1259525314015662080",
-  bio: "I'm InFlow — a Frontpage Marketer & Content Creator Manager with experience across 29 Roblox titles. Passionate about building powerful creator partnerships, developing impactful marketing strategies, and turning creative visions into campaigns players never forget.",
+  bio: "I'm InFlow — a Frontpage Marketer & Content Creator Manager with experience across 34 Roblox titles. Passionate about building powerful creator partnerships, developing impactful marketing strategies, and turning creative visions into campaigns players never forget.",
   stats: [
-    { value: "29", label: "Games in Portfolio", highlight: false },
-    { value: "243.444", label: "Discord Members", highlight: true },
-    { value: "77,792,000", label: "Combined Visits", highlight: false },
+    { value: "34", label: "Games in Portfolio", highlight: false },
+    { value: "263,634", label: "Discord Members", highlight: true },
+    { value: "89,750,433", label: "Combined Visits", highlight: false },
     { value: "30K", label: "Peak CCU Reached", highlight: false },
+  ],
+  ledger: [
+    { key: "total", label: "Total Creators Managed", value: "" },
+    { key: "active", label: "Current Active Rosters", value: "" },
+    { key: "past", label: "Past / Retired Titles", value: "" },
+    { key: "biggest", label: "Biggest Single Roster", value: "" },
   ],
   marquee: [
     "Frontpage Marketer",
     "CCM / CCC For Hire",
-    "29 Roblox Titles",
-    "243.444 Discord Members",
-    "77,792,000 Combined Visits",
+    "34 Roblox Titles",
+    "263,634 Discord Members",
+    "89,750,433 Combined Visits",
     "30K Peak CCU",
     "1,881+ Creators Managed",
     "Flowstate Marketing",
@@ -84,7 +90,47 @@ const PORTFOLIO_CONFIG = {
     },
   ],
   games: [
-    // --- ACTIVE CCM / MARKETER (12) ---
+    // --- ACTIVE CCM / MARKETER / EVENTS (16) ---
+    {
+      title: "Anime Pixel Strike",
+      role: "Invite Event",
+      status: "Active",
+      statusLabel: "Active",
+      metricLabel: "Managing",
+      metricValue: "2nd place",
+      ccCount: 0,
+      sortWeight: 103,
+      image: "assets/games/anime-pixel-strike.jpg",
+      imageFit: "contain",
+      badgeStyle: "active",
+      note: ""
+    },
+    {
+      title: "Limitless area",
+      role: "Marketing Director",
+      status: "Active",
+      statusLabel: "Week 1",
+      metricLabel: "First Week",
+      metricValue: "50 CCs",
+      ccCount: 0,
+      sortWeight: 102,
+      image: "assets/games/limitless-area.jpg",
+      badgeStyle: "active",
+      note: ""
+    },
+    {
+      title: "Tokyo High",
+      role: "Marketing Director",
+      status: "Active",
+      statusLabel: "Active",
+      metricLabel: "Managing",
+      metricValue: "220 CCs",
+      ccCount: 0,
+      sortWeight: 101,
+      image: "assets/games/tokyo-high.jpg",
+      badgeStyle: "active",
+      note: "Tokyo High is a high school infested with ghouls, CCG investigators, and ordinary students caught in the middle.\nWield powerful Kagunes or Quinques and hide your identity as a ghoul from the world.\n\nUnder the school lies an illegal underground arena run by ghouls, where bloodshed is just another form of entertainment.\nIn Tokyo High, You are either the hunter or the Hunted."
+    },
     {
       title: "Anime Pixel Defense",
       role: "CCM",
@@ -94,7 +140,7 @@ const PORTFOLIO_CONFIG = {
       metricValue: "30K CCU",
       ccCount: 0,
       sortWeight: 100,
-      image: "assets/games/anime-pixel-defense.jpg",
+      image: "assets/games/anime-pixel-defense-v2.jpg",
       badgeStyle: "peak",
       note: "High-velocity launch and update cycle hitting 30K peak concurrent players as Content Creator Manager."
     },
@@ -172,7 +218,7 @@ const PORTFOLIO_CONFIG = {
       metricValue: "70 CCs",
       ccCount: 70,
       sortWeight: 85,
-      image: "assets/games/curseborn.webp",
+      image: "assets/games/curseborn-v2.jpg",
       badgeStyle: "active",
       note: "Serving as Marketing Director — recruited and onboarded 70 content creators within the very first week."
     },
@@ -190,20 +236,6 @@ const PORTFOLIO_CONFIG = {
       note: "Managing 74 content creators covering anime action gameplay, codes, and feature reveals."
     },
     {
-      title: "Fruit Piece",
-      role: "CCM",
-      status: "Active",
-      statusLabel: "Week 1",
-      metricLabel: "First Week",
-      metricValue: "60 CCs",
-      ccCount: 60,
-      sortWeight: 80,
-      image: "assets/games/fruit-piece.jpg",
-      imageFit: "contain",
-      badgeStyle: "active",
-      note: "Rapidly recruited and managed 60 content creators within the very first week of campaign outreach."
-    },
-    {
       title: "Blade Bound",
       role: "CCM",
       status: "Active",
@@ -211,10 +243,24 @@ const PORTFOLIO_CONFIG = {
       metricLabel: "Managing",
       metricValue: "58 CCs",
       ccCount: 58,
-      sortWeight: 78,
+      sortWeight: 80,
       image: "assets/games/blade-bound.jpg",
       badgeStyle: "active",
       note: "Directing 58 content creators on combat showcases, update hype, and short-form video hooks."
+    },
+    {
+      title: "Fruit Piece",
+      role: "CCM",
+      status: "Active",
+      statusLabel: "Week 1",
+      metricLabel: "First Week",
+      metricValue: "60 CCs",
+      ccCount: 60,
+      sortWeight: 78,
+      image: "assets/games/fruit-piece-v2.jpg",
+      imageFit: "contain",
+      badgeStyle: "active",
+      note: "Rapidly recruited and managed 60 content creators within the very first week of campaign outreach."
     },
     {
       title: "Whack a Pet",
@@ -248,7 +294,7 @@ const PORTFOLIO_CONFIG = {
       status: "Active",
       statusLabel: "Peak CCU",
       metricLabel: "Peak CCU",
-      metricValue: "5K CCU",
+      metricValue: "15K CCU",
       ccCount: 0,
       sortWeight: 73,
       image: "assets/games/anime-legends.jpg",
@@ -841,11 +887,68 @@ function fallbackCopy(text) {
   const ctaEl = document.getElementById("contact-cta");
   if (ctaEl) ctaEl.textContent = "DM on Discord (" + d.handle + ")";
 
-  // Marquee
-  const tickerHtml = d.marquee
-    .map(item => `<span class="mq-item">${item}</span><span class="mq-sep" aria-hidden="true">✦</span>`)
-    .join("");
-  document.getElementById("marquee-track").innerHTML = tickerHtml.repeat(4);
+  const DEFAULT_LEDGER_ITEMS = [
+    { key: "total", label: "Total Creators Managed", value: "" },
+    { key: "active", label: "Current Active Rosters", value: "" },
+    { key: "past", label: "Past / Retired Titles", value: "" },
+    { key: "biggest", label: "Biggest Single Roster", value: "" },
+  ];
+
+  function normalizeLedger(ledger) {
+    const src = Array.isArray(ledger) ? ledger : [];
+    return DEFAULT_LEDGER_ITEMS.map((def, i) => {
+      const match = src.find((item) => item?.key === def.key) || src[i] || {};
+      return {
+        key: def.key,
+        label: String(match?.label || def.label).trim() || def.label,
+        value: String(match?.value ?? "").trim(),
+      };
+    });
+  }
+
+  function computeLedgerAuto(games) {
+    const list = Array.isArray(games) ? games : [];
+    const activeCCs = list
+      .filter((g) => g.status === "Active")
+      .reduce((sum, g) => sum + (Number(g.ccCount) || 0), 0);
+    const pastCCs = list
+      .filter((g) => g.status === "Retired")
+      .reduce((sum, g) => sum + (Number(g.ccCount) || 0), 0);
+    const biggestCC = list.reduce((max, g) => Math.max(max, Number(g.ccCount) || 0), 0);
+    return {
+      total: (activeCCs + pastCCs).toLocaleString() + "+",
+      active: activeCCs.toLocaleString(),
+      past: pastCCs.toLocaleString(),
+      biggest: `${biggestCC.toLocaleString()} CCs`,
+    };
+  }
+
+  d.ledger = normalizeLedger(d.ledger);
+
+  const renderMarquee = (totalCreatorsDisplay) => {
+    const track = document.getElementById("marquee-track");
+    if (!track) return;
+    const gamesCount = d.stats[0]?.value || String(d.games.length);
+    const discordCount = d.stats[1]?.value || "";
+    const visitsCount = d.stats[2]?.value || "";
+    const peakCcu = d.stats[3]?.value || "";
+    const items = [
+      "Frontpage Marketer",
+      "CCM / CCC For Hire",
+      `${gamesCount} Roblox Titles`,
+      `${discordCount} Discord Members`,
+      `${visitsCount} Combined Visits`,
+      `${peakCcu} Peak CCU`,
+      `${totalCreatorsDisplay} Creators Managed`,
+      "Flowstate Marketing",
+      "Escadia Marketing",
+      `Discord: ${d.handle}`,
+    ];
+    const tickerHtml = items
+      .map((item) => `<span class="mq-item">${item}</span><span class="mq-sep" aria-hidden="true">✦</span>`)
+      .join("");
+    track.innerHTML = tickerHtml.repeat(4);
+  };
 
   const renderStatsAndLedger = () => {
     document.getElementById("stats-grid").innerHTML = d.stats.map(s => `
@@ -855,15 +958,38 @@ function fallbackCopy(text) {
       </div>
     `).join("");
 
-    const activeCCs = d.games
-      .filter(g => g.status === "Active")
-      .reduce((sum, g) => sum + (Number(g.ccCount) || 0), 0);
-    const pastCCs = d.games
-      .filter(g => g.status === "Retired")
-      .reduce((sum, g) => sum + (Number(g.ccCount) || 0), 0);
-    document.getElementById("ledger-total").textContent = (activeCCs + pastCCs).toLocaleString() + "+";
-    document.getElementById("ledger-active").textContent = activeCCs.toLocaleString();
-    document.getElementById("ledger-past").textContent = pastCCs.toLocaleString();
+    const autoVals = computeLedgerAuto(d.games);
+    d.ledger = normalizeLedger(d.ledger);
+    const ledgerByKey = Object.fromEntries(d.ledger.map((item) => [item.key, item]));
+    const resolved = {
+      total: ledgerByKey.total.value || autoVals.total,
+      active: ledgerByKey.active.value || autoVals.active,
+      past: ledgerByKey.past.value || autoVals.past,
+      biggest: ledgerByKey.biggest.value || autoVals.biggest,
+    };
+
+    const ledgerEl = document.getElementById("creator-ledger");
+    if (ledgerEl) {
+      ledgerEl.innerHTML = d.ledger.map((item, idx) => `
+        ${idx > 0 ? `<div class="ledger-sep" aria-hidden="true"></div>` : ""}
+        <div class="ledger-item">
+          <span class="ledger-label mono" id="ledger-lbl-${item.key}">${item.label}</span>
+          <strong class="ledger-val syne" id="ledger-${item.key}">${resolved[item.key]}</strong>
+        </div>
+      `).join("");
+    }
+
+    const gamesStat = d.stats[0]?.value;
+    if (gamesStat) {
+      const exploreLabel = document.getElementById("explore-games-label");
+      if (exploreLabel) exploreLabel.textContent = `Explore ${gamesStat} Games`;
+      const kicker = document.querySelector(".work-fullscreen .sec-kicker");
+      if (kicker) kicker.textContent = `SELECTED ROSTER // ${gamesStat} TITLES`;
+      const bioEl = document.getElementById("hero-bio");
+      if (bioEl) bioEl.textContent = d.bio.replace(/\d+\s+Roblox titles/i, `${gamesStat} Roblox titles`);
+    }
+
+    renderMarquee(resolved.total);
   };
 
   renderStatsAndLedger();
@@ -997,6 +1123,7 @@ function fallbackCopy(text) {
   // Expose live state updater so the secret admin dashboard refreshes the public page instantly
   const DEFAULT_GAMES = JSON.parse(JSON.stringify(d.games));
   const DEFAULT_STATS = JSON.parse(JSON.stringify(d.stats));
+  const DEFAULT_LEDGER = JSON.parse(JSON.stringify(d.ledger));
 
   function applyLivePortfolio(data) {
     if (Array.isArray(data?.games) && data.games.length > 0) {
@@ -1005,26 +1132,26 @@ function fallbackCopy(text) {
     if (Array.isArray(data?.stats) && data.stats.length === 4) {
       d.stats = data.stats;
     }
+    if (Array.isArray(data?.ledger) && data.ledger.length === 4) {
+      d.ledger = normalizeLedger(data.ledger);
+    }
     renderStatsAndLedger();
     renderFilters();
     renderGames();
-    // Sync marquee & roster header count dynamically when stats change
-    const gamesStat = d.stats[0]?.value;
-    const kicker = document.querySelector(".work-fullscreen .sec-kicker");
-    if (kicker && gamesStat) {
-      kicker.textContent = `SELECTED ROSTER // ${gamesStat} TITLES`;
-    }
   }
 
   window.INFLOW_PORTFOLIO = {
     getData: () => ({
       games: JSON.parse(JSON.stringify(d.games)),
       stats: JSON.parse(JSON.stringify(d.stats)),
+      ledger: JSON.parse(JSON.stringify(d.ledger)),
     }),
     getDefaults: () => ({
       games: JSON.parse(JSON.stringify(DEFAULT_GAMES)),
       stats: JSON.parse(JSON.stringify(DEFAULT_STATS)),
+      ledger: JSON.parse(JSON.stringify(DEFAULT_LEDGER)),
     }),
+    computeLedgerAuto,
     applyLive: applyLivePortfolio,
     showToast,
   };

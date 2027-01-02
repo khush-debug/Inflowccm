@@ -47,6 +47,25 @@ function sanitizeStats(stats) {
   }));
 }
 
+const DEFAULT_LEDGER_KEYS = [
+  { key: 'total', label: 'Total Creators Managed' },
+  { key: 'active', label: 'Current Active Rosters' },
+  { key: 'past', label: 'Past / Retired Titles' },
+  { key: 'biggest', label: 'Biggest Single Roster' },
+];
+
+function sanitizeLedger(ledger) {
+  if (!Array.isArray(ledger) || ledger.length !== 4) return null;
+  return DEFAULT_LEDGER_KEYS.map((def, i) => {
+    const item = ledger.find((l) => l?.key === def.key) || ledger[i] || {};
+    return {
+      key: def.key,
+      label: String(item?.label || def.label).trim().slice(0, 36) || def.label,
+      value: String(item?.value || '').trim().slice(0, 24),
+    };
+  });
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
@@ -77,8 +96,14 @@ export default async function handler(req, res) {
     }
 
     const stats = sanitizeStats(body.stats);
+    const ledger = sanitizeLedger(body.ledger);
     const updatedAt = new Date().toISOString();
-    const payload = { games, ...(stats ? { stats } : {}), updatedAt };
+    const payload = {
+      games,
+      ...(stats ? { stats } : {}),
+      ...(ledger ? { ledger } : {}),
+      updatedAt,
+    };
 
     const blob = await put(STATE_KEY, JSON.stringify(payload, null, 2), {
       access: 'public',

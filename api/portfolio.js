@@ -30,6 +30,7 @@ export default async function handler(req, res) {
       updatedAt: data.updatedAt || match.uploadedAt,
       games: Array.isArray(data.games) ? data.games : null,
       stats: Array.isArray(data.stats) ? data.stats : null,
+      ledger: Array.isArray(data.ledger) ? data.ledger : null,
     });
   } catch (err) {
     return res.status(200).json({ custom: false, storageConfigured: true, error: err.message });

@@ -3109,3 +3109,45 @@ img {
   .adm-preview-box { max-width: 240px; }
   .adm-field-row { grid-template-columns: 1fr; }
 }
+
+/* Ledger Quick Override Bar */
+.adm-ledger-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 9px 18px 11px;
+  background: #0B0412;
+  border-bottom: 1px solid rgba(181, 80, 236, 0.24);
+}
+
+.adm-stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.adm-mode-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border: 1px solid rgba(181, 80, 236, 0.35);
+  color: var(--text-soft);
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.adm-mode-tag.custom {
+  background: rgba(181, 80, 236, 0.2);
+  border-color: var(--violet-bright);
+  color: #F4DCFF;
+}
+
+.adm-ledger-bar .adm-input::placeholder {
+  color: rgba(214, 188, 232, 0.48);
+}
+
+@media (max-width: 900px) {
+  .adm-ledger-bar { grid-template-columns: repeat(2, 1fr); }
+}

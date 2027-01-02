@@ -18,6 +18,7 @@
   let token = null;
   let workingGames = [];
   let workingStats = [];
+  let workingLedger = [];
   let selectedIdx = 0;
   let searchFilter = "";
   let pendingFile = null; // { dataUrl, contentType, filename }
@@ -163,10 +164,49 @@
     }
   }
 
+  function getAutoLedger() {
+    if (window.INFLOW_PORTFOLIO?.computeLedgerAuto) {
+      return window.INFLOW_PORTFOLIO.computeLedgerAuto(workingGames);
+    }
+    const activeCCs = workingGames
+      .filter((g) => g.status === "Active")
+      .reduce((sum, g) => sum + (Number(g.ccCount) || 0), 0);
+    const pastCCs = workingGames
+      .filter((g) => g.status === "Retired")
+      .reduce((sum, g) => sum + (Number(g.ccCount) || 0), 0);
+    const biggestCC = workingGames.reduce((max, g) => Math.max(max, Number(g.ccCount) || 0), 0);
+    return {
+      total: (activeCCs + pastCCs).toLocaleString() + "+",
+      active: activeCCs.toLocaleString(),
+      past: pastCCs.toLocaleString(),
+      biggest: `${biggestCC.toLocaleString()} CCs`,
+    };
+  }
+
+  function refreshLedgerPlaceholders() {
+    const autoLedger = getAutoLedger();
+    overlay?.querySelectorAll("[data-ledger-idx]").forEach((inp) => {
+      const idx = Number(inp.dataset.ledgerIdx);
+      const item = workingLedger[idx];
+      if (!item) return;
+      const autoVal = autoLedger[item.key] || "";
+      inp.placeholder = `Auto: ${autoVal}`;
+      inp.title = `Leave blank to auto-calculate (${autoVal}), or enter a custom value`;
+    });
+  }
+
   function initWorkspaceFromLive() {
-    const live = window.INFLOW_PORTFOLIO?.getData?.() || { games: [], stats: [] };
+    const live = window.INFLOW_PORTFOLIO?.getData?.() || { games: [], stats: [], ledger: [] };
     workingGames = live.games || [];
     workingStats = live.stats || [];
+    workingLedger = Array.isArray(live.ledger) && live.ledger.length === 4
+      ? live.ledger
+      : [
+          { key: "total", label: "Total Creators Managed", value: "" },
+          { key: "active", label: "Current Active Rosters", value: "" },
+          { key: "past", label: "Past / Retired Titles", value: "" },
+          { key: "biggest", label: "Biggest Single Roster", value: "" },
+        ];
     if (selectedIdx >= workingGames.length) selectedIdx = Math.max(0, workingGames.length - 1);
     pendingFile = null;
   }
@@ -238,6 +278,7 @@
       .filter(({ g }) => !q || g.title.toLowerCase().includes(q) || g.role.toLowerCase().includes(q));
 
     const previewSrc = pendingFile ? pendingFile.dataUrl : (active?.image || "assets/brand/inflow-logo-v2.jpg");
+    const autoLedger = getAutoLedger();
 
     overlay.innerHTML = `
       <div class="adm-shell">
@@ -269,6 +310,30 @@
               <input type="text" class="adm-input mono" data-stat-idx="${idx}" value="${escapeAttr(s.value)}" />
             </div>
           `).join("")}
+        </div>
+
+        <!-- Creator Ledger Strip Editor (blank = auto-calculated) -->
+        <div class="adm-ledger-bar">
+          ${workingLedger.map((item, idx) => {
+            const autoVal = autoLedger[item.key] || "";
+            const isCustom = Boolean(String(item.value || "").trim());
+            return `
+              <div class="adm-stat-field">
+                <div class="adm-stat-head">
+                  <label class="mono">${escapeAttr(item.label)}</label>
+                  <span class="adm-mode-tag mono ${isCustom ? "custom" : ""}" data-ledger-tag="${idx}">${isCustom ? "CUSTOM" : "AUTO"}</span>
+                </div>
+                <input
+                  type="text"
+                  class="adm-input mono"
+                  data-ledger-idx="${idx}"
+                  value="${escapeAttr(item.value)}"
+                  placeholder="Auto: ${escapeAttr(autoVal)}"
+                  title="Leave blank to auto-calculate (${escapeAttr(autoVal)}), or enter a custom value"
+                />
+              </div>
+            `;
+          }).join("")}
         </div>
 
         <div class="adm-body">
@@ -423,6 +488,21 @@
       });
     });
 
+    overlay.querySelectorAll("[data-ledger-idx]").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const idx = Number(e.target.dataset.ledgerIdx);
+        if (!workingLedger[idx]) return;
+        const val = e.target.value;
+        workingLedger[idx].value = val;
+        const tag = overlay.querySelector(`[data-ledger-tag="${idx}"]`);
+        if (tag) {
+          const isCustom = Boolean(val.trim());
+          tag.textContent = isCustom ? "CUSTOM" : "AUTO";
+          tag.classList.toggle("custom", isCustom);
+        }
+      });
+    });
+
     overlay.querySelector("#adm-search").addEventListener("input", (e) => {
       searchFilter = e.target.value;
       const pos = e.target.selectionStart;
@@ -462,7 +542,7 @@
     });
 
     overlay.querySelector("#adm-export-btn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ stats: workingStats, games: workingGames }, null, 2)], {
+      const blob = new Blob([JSON.stringify({ stats: workingStats, ledger: workingLedger, games: workingGames }, null, 2)], {
         type: "application/json",
       });
       const url = URL.createObjectURL(blob);
@@ -490,6 +570,7 @@
         const defaults = window.INFLOW_PORTFOLIO.getDefaults();
         workingGames = defaults.games;
         workingStats = defaults.stats;
+        workingLedger = defaults.ledger || [];
         selectedIdx = 0;
         pendingFile = null;
         window.INFLOW_PORTFOLIO.applyLive(defaults);
@@ -523,6 +604,9 @@
         if (key === "imageFit") {
           const box = overlay.querySelector(".adm-preview-box");
           if (box) box.classList.toggle("contain", el.value === "contain");
+        }
+        if (key === "ccCount" || key === "status") {
+          refreshLedgerPlaceholders();
         }
       });
       if (el.tagName === "SELECT") {
@@ -636,7 +720,7 @@
         pendingFile = null;
       }
 
-      // 2. Save entire games & stats state to Vercel Blob
+      // 2. Save entire games, stats & ledger state to Vercel Blob
       const saveRes = await fetch("/api/save", {
         method: "POST",
         headers: {
@@ -646,6 +730,7 @@
         body: JSON.stringify({
           games: workingGames,
           stats: workingStats,
+          ledger: workingLedger,
         }),
       });
       const saveData = await saveRes.json().catch(() => ({}));
@@ -662,6 +747,7 @@
       window.INFLOW_PORTFOLIO.applyLive({
         games: JSON.parse(JSON.stringify(workingGames)),
         stats: JSON.parse(JSON.stringify(workingStats)),
+        ledger: JSON.parse(JSON.stringify(workingLedger)),
       });
 
       isBusy = false;
